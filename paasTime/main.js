@@ -11,7 +11,6 @@ const OBJ_MAIN = {
         //size in render
         this.CNV.width="1024"
         this.CNV.height="720"
-        
         //Add
         document.body.appendChild(this.CNV)
         //CTX
@@ -145,7 +144,10 @@ let menu_bt_play = {
         }
     },
     update(){
-        click(this, ()=>{})
+        //click acition
+        click(this, ()=>{
+            render.scane.change(GAME)
+        })
         CTX.save()
         CTX.translate(this.x+(this.width/2), (this.y+this.height/2))
         CTX.rotate(this.rotate * Math.PI/180)
@@ -157,7 +159,7 @@ let menu_bt_play = {
     }
 
 }
-let MENU = {
+const MENU = {
     temp: [0,0],
     animation:{
         default:{
@@ -185,12 +187,103 @@ let MENU = {
         this.animation.default.play()
     }
 }
+
+//game
+const map = {
+    matrix: [
+        0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,
+    ],
+    colunm: 10,
+    line: 5,
+    draw(){
+        console.log(888)
+        //criar square
+        class Square{
+            constructor(x, y, width, height, id){
+                    let obj = {
+                        x:x,
+                        y:y,
+                        width:width,
+                        height:height,
+                        id: id,
+                        draw(){
+                            CTX.fillStyle="red"
+                            CTX.fillRect(this.x, this.y, this.width, this.height)
+                            console.log()
+                        },
+                        update(){
+                            const color = (x) => {return Math.floor(Math.random(1) * (x+1))}
+                            //console.log(color(10))
+                            CTX.fillStyle=`rgb()`
+                            CTX.strokeRect(this.x, this.y, this.width, this.height)
+                            CTX.fillStyle="black"
+                            CTX.font="30px sans-serif"
+                            CTX.fillText(this.id, this.x+this.width/2, (this.y+this.width/1.5))
+                        }
+                    }
+                    return obj
+            }
+        }
+        //set matrix
+        this.squares = []
+        //para cada iten da matrix
+        for(let num=1; num<(this.colunm*this.line)+1;num++){
+            //var static
+            if(num==1){
+                var temp_colunm_cont = 0
+                var temp_line_cont = 0
+                console.log("init var temp cont"+`l${temp_colunm_cont} ln${temp_line_cont}`)   
+            }
+            //size and position
+            width = (OBJ_MAIN.CNV.width/this.colunm)
+            height = (OBJ_MAIN.CNV.height/this.line)
+
+            x = temp_colunm_cont*width
+            y = height*temp_line_cont
+
+            //draw
+            this.squares.push(new Square(temp_colunm_cont*width, y, width, height, num))
+            temp_colunm_cont++
+
+            //mudar para linha de baixo
+            if(num==this.colunm*(temp_line_cont+1)){
+                //console.log(`(${temp_line_cont}º) linha`)
+                temp_line_cont++
+                temp_colunm_cont = 0
+                
+            }
+        }
+    },
+    update(){
+        console.log(this.squares)
+        
+    }
+}
+
+
+const GAME = {
+    draw(){
+        console.log(99)
+        map.draw()
+    },
+    update(){
+        map.update()
+    }
+}
 //render
 let render = {
     //  existg load
     images: [0,0],
     scane: {
         now: MENU,
+        change(scane){
+            this.now=scane
+            this.draw()
+        },
         draw(){
             controls.mouse.draw()
             this.now.draw()
@@ -202,10 +295,9 @@ let render = {
                 //loop scane
                 if(render.images[0] <= render.images[1]){
                     render.scane.now.update()
-
                     controls.mouse.update()
                 }else{
-                    console.log("load img "+render.images)
+                    //console.log("load img "+render.images)
                 }
                 requestAnimationFrame(loop)
             }

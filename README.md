@@ -1,2 +1,4 @@
 # notbook
-pasta com arq do notbook
+v 0.0.1
+**      oque tem de novo    **
+-estrutura do mapa
