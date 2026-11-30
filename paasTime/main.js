@@ -30,14 +30,53 @@ OBJ_MAIN.CNV.addEventListener("contextmenu", (event) => {
     event.preventDefault()
 })
 
+
+//functions
+function click(obj, func=()=>{}){
+    if(controls.mouse.button==1){
+        if(
+        controls.mouse.x>obj.x && controls.mouse.y>obj.y && 
+        controls.mouse.x<(obj.x+obj.width) && controls.mouse.y<(obj.y+obj.height)
+        ){
+            func.call()
+        }
+    }
+}
+
+function load_images(obj){
+        for(let num=0; num<obj.image.num_sprites; num++){
+            //add img existing
+            render.images[0]++
+            console.log("carregando"+obj.image.path+num+"-"+obj.image.name)
+            //create new img
+            let img = new Image()
+                        //path + nmr img + nome
+            img.src=`${obj.image.path+num}-${obj.image.name}`
+
+            //img laod?
+            img.onload = () => {
+                obj.image.load.push(img)
+                //add img load
+                setTimeout(()=>{
+                    render.images[1]++
+                    console.log(obj.image.name+" load")
+                }, 100)
+            }
+        }
+}
+
 let controls = {
     mouse: {
         x: 0,
         y: 0,
         width: 32,
         height: 32,
-        img_src: [],
-        img_obj: [],
+        image: {    
+            path: "./assets/",
+            name: "mouse.png",
+            num_sprites: 1,
+            load: [],
+        },
         animation: {
             frame: 0,
         },
@@ -53,34 +92,10 @@ let controls = {
                 this.button = undefined
             })
             //imagens
-            num_sprites=1
-            for(let num=0; num<num_sprites; num++){
-                let path="./assets/"
-                let arq="mouse.png"
-                let img=new Image()
-                img.src = path+arq
-                render.images[0]++
-                img.onload = () =>{
-                    OBJ_MAIN.CNV.style.cursor="none"
-                    this.img_src.push(path+arq)
-                    this.img_obj.push(img)
-                    console.log(img)
-                    render.images[1]++
-                }
-            }
+            load_images(this)
         },
         update(){
-            CTX.drawImage(this.img_obj[this.animation.frame], this.x, this.y, this.width, this.height)
-        }
-    }
-}
-function click(obj, func=()=>{}){
-    if(controls.mouse.button==1){
-        if(
-        controls.mouse.x>obj.x && controls.mouse.y>obj.y && 
-        controls.mouse.x<(obj.x+obj.width) && controls.mouse.y<(obj.y+obj.height)
-        ){
-            func.call()
+            CTX.drawImage(this.image.load[this.animation.frame], this.x, this.y, this.width, this.height)
         }
     }
 }
@@ -97,7 +112,6 @@ let menu_backgorund = {
         this.img_obj = new Image()
         this.img_obj.src=this.img_src
         this.img_obj.onload = () =>{
-            console.log("imgload")
             //add +1 img load
             render.images[0]++
             CTX.drawImage(this.img_obj, this.x, this.y, this.width, this.height)
@@ -113,35 +127,18 @@ let menu_bt_play = {
     width: 600,
     height: 117,
     rotate: 0,
-    img_src: [],
-    img_obj: [],
+    image: {
+        path: "./assets/menu/ui/bt_play/",
+        name: "bt-jogar.png",
+        num_sprites: 1,
+        load: [],
+    },
     animation: {
         frame: 0,
     },
     draw(){
-        console.log
-                (OBJ_MAIN.CNV.width)
-        console.log(this.x)
         //cretes images
-        let num_sprites = 2
-        for(let n=0; n<num_sprites; n++){
-            //the way file
-            let path = "./assets/menu/ui/bt_play/"
-            let arq = `bt-jogar${n+1}.png`
-            //add img existing
-            render.images[0]++
-            //create new img
-            this.img_src.push(path+arq)
-            let img = new Image()
-            img.src=path+arq
-            //img laod?
-            img.onload = () => {
-                this.img_obj.push(img)
-                //add img load
-                render.images[1]++
-                CTX.drawImage(this.img_obj[0], this.x=(OBJ_MAIN.CNV.width/2)-this.width/2, this.y, this.width, this.height)
-            }
-        }
+        load_images(this)   
     },
     update(){
         //click acition
@@ -152,7 +149,9 @@ let menu_bt_play = {
         CTX.translate(this.x+(this.width/2), (this.y+this.height/2))
         CTX.rotate(this.rotate * Math.PI/180)
         this.x=(OBJ_MAIN.CNV.width/2)-this.width/2
-        CTX.drawImage(this.img_obj[this.animation.frame], -this.width/2, -this.height/2 , this.width, this.height)
+        //console.log(this.image)
+        console.log(897)
+        CTX.drawImage(this.image.load[this.animation.frame], -this.width/2, -this.height/2 , this.width, this.height)
         CTX.restore()
         //CTX.fillRect(this.x, this.y, this.width, this.height)
          //console.log(88)
@@ -192,8 +191,8 @@ const MENU = {
 const map = {
     matrix: [
         0,0,0,0,0,0,0,0,0,0,
-        0,0,0,0,0,0,0,0,0,0,
-        0,0,0,0,0,0,0,0,0,0,
+        0,0,0,1,0,0,0,0,0,0,
+        0,0,0,0,0,0,1,0,0,0,
         0,0,0,0,0,0,0,0,0,0,
         0,0,0,0,0,0,0,0,0,0,
     ],
@@ -204,6 +203,7 @@ const map = {
         //criar square
         class Square{
             constructor(x, y, width, height, id){
+                //obj square 
                     let obj = {
                         x:x,
                         y:y,
@@ -213,16 +213,30 @@ const map = {
                         draw(){
                             CTX.fillStyle="red"
                             CTX.fillRect(this.x, this.y, this.width, this.height)
-                            console.log()
+                            this.color = {
+                                border: "black",
+                                square: "white",
+                                text: "white"
+                            }
+                            this.map_position = map.matrix[this.id-1]
                         },
                         update(){
-                            const color = (x) => {return Math.floor(Math.random(1) * (x+1))}
-                            //console.log(color(10))
-                            CTX.fillStyle=`rgb()`
+                            //const color = (x) => {return Math.floor(Math.random(1) * (x+1))}
+                            
+                            if(this.map_position==0){
+
+                            }if(this.map_position==1){
+                                this.color.square="black"
+                            }
+                            CTX.fillStyle=this.color.square
+                            CTX.fillRect(this.x, this.y, this.width, this.height)
+
+                            CTX.strokeStyle=this.color.border
                             CTX.strokeRect(this.x, this.y, this.width, this.height)
-                            CTX.fillStyle="black"
-                            CTX.font="30px sans-serif"
-                            CTX.fillText(this.id, this.x+this.width/2, (this.y+this.width/1.5))
+
+                            //CTX.fillStyle=this.color.text
+                            //CTX.font="30px sans-serif"
+                            //CTX.fillText(this.id, this.x+this.width/2, (this.y+this.width/1.5))
                         }
                     }
                     return obj
@@ -246,7 +260,8 @@ const map = {
             y = height*temp_line_cont
 
             //draw
-            this.squares.push(new Square(temp_colunm_cont*width, y, width, height, num))
+            this.squares.push(new Square(x, y, width, height, num))
+            this.squares[num-1].draw()
             temp_colunm_cont++
 
             //mudar para linha de baixo
@@ -259,18 +274,38 @@ const map = {
         }
     },
     update(){
-        console.log(this.squares)
+        this.squares.forEach((elemento, position, lista)=>{
+            elemento.update()
+        })
         
     }
 }
-
-
+const player = {
+    x: 100,
+    y: 100,
+    wdth: 100,
+    height: 100,
+    image: {
+        path: "./assets/game/",
+        name: "vini.png",
+        num_sprites: 1,
+        load: [],
+    },
+    draw(){
+        load_images(this)
+    },
+    update(){
+        CTX.drawImage(this.image.load[0], this.x, this.y, this.width, this.height)
+    }
+}
 const GAME = {
     draw(){
         console.log(99)
         map.draw()
+        player.draw()
     },
     update(){
+        player.update()
         map.update()
     }
 }
@@ -293,11 +328,14 @@ let render = {
                 //limpar
                 CTX.clearRect(0,0, OBJ_MAIN.CNV.width, OBJ_MAIN.CNV.height)
                 //loop scane
-                if(render.images[0] <= render.images[1]){
+                    //exitente <         carregandas
+                console.log("comp"+render.images)
+                if(render.images[0] == render.images[1] && render.images[0] != 0){
+                    console.log("img load "+render.images)
                     render.scane.now.update()
                     controls.mouse.update()
                 }else{
-                    //console.log("load img "+render.images)
+                    console.log("load img "+render.images)
                 }
                 requestAnimationFrame(loop)
             }
