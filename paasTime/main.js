@@ -97,6 +97,29 @@ let controls = {
         update(){
             CTX.drawImage(this.image.load[this.animation.frame], this.x, this.y, this.width, this.height)
         }
+    },
+    keyboard: {
+        keys: [],
+        draw(){
+            console.log(8888)
+            document.addEventListener("keydown",(event)=>{
+                console.log("add-"+event.keyCode)
+                if(!this.keys.includes(event.keyCode)){
+                    this.keys.push(event.keyCode)
+                }
+                //console.log(this.keys)
+            })
+            document.addEventListener("keyup", (event)=>{
+                if(this.keys.includes(event.keyCode)){
+                    this.keys.splice(this.keys.indexOf(event.keyCode),1)
+                }
+                //console.log(this.keys)
+
+            })
+        },
+        update(){
+
+        }
     }
 }
 //scanes
@@ -150,7 +173,6 @@ let menu_bt_play = {
         CTX.rotate(this.rotate * Math.PI/180)
         this.x=(OBJ_MAIN.CNV.width/2)-this.width/2
         //console.log(this.image)
-        console.log(897)
         CTX.drawImage(this.image.load[this.animation.frame], -this.width/2, -this.height/2 , this.width, this.height)
         CTX.restore()
         //CTX.fillRect(this.x, this.y, this.width, this.height)
@@ -199,7 +221,6 @@ const map = {
     colunm: 10,
     line: 5,
     draw(){
-        console.log(888)
         //criar square
         class Square{
             constructor(x, y, width, height, id){
@@ -269,7 +290,6 @@ const map = {
                 //console.log(`(${temp_line_cont}º) linha`)
                 temp_line_cont++
                 temp_colunm_cont = 0
-                
             }
         }
     },
@@ -283,8 +303,9 @@ const map = {
 const player = {
     x: 100,
     y: 100,
-    wdth: 100,
+    width: 100,
     height: 100,
+    volocity: 6,
     image: {
         path: "./assets/game/",
         name: "vini.png",
@@ -292,21 +313,38 @@ const player = {
         load: [],
     },
     draw(){
+        console.log(22)
         load_images(this)
     },
     update(){
+        //movement
+        
+        if(controls.keyboard.keys.includes(68)){
+            this.x+=this.volocity
+        }
+        if(controls.keyboard.keys.includes(65)){
+            this.x-=this.volocity
+        }
+
+        if(controls.keyboard.keys.includes(87)){
+            this.y-=this.volocity
+        }
+        if(controls.keyboard.keys.includes(83)){
+            this.y+=this.volocity
+        }
+
+
         CTX.drawImage(this.image.load[0], this.x, this.y, this.width, this.height)
     }
 }
 const GAME = {
     draw(){
-        console.log(99)
         map.draw()
         player.draw()
     },
     update(){
-        player.update()
         map.update()
+        player.update()
     }
 }
 //render
@@ -321,6 +359,7 @@ let render = {
         },
         draw(){
             controls.mouse.draw()
+            controls.keyboard.draw()
             this.now.draw()
         },
         update(){
@@ -329,13 +368,13 @@ let render = {
                 CTX.clearRect(0,0, OBJ_MAIN.CNV.width, OBJ_MAIN.CNV.height)
                 //loop scane
                     //exitente <         carregandas
-                console.log("comp"+render.images)
+                //console.log("comp"+render.images)
                 if(render.images[0] == render.images[1] && render.images[0] != 0){
-                    console.log("img load "+render.images)
+                    //console.log("img load "+render.images)
                     render.scane.now.update()
                     controls.mouse.update()
                 }else{
-                    console.log("load img "+render.images)
+                    //console.log("load img "+render.images)
                 }
                 requestAnimationFrame(loop)
             }
